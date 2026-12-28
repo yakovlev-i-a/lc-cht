@@ -1,0 +1,39 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+Reference:
+    Bui-Pham, M. N. (1992).
+    Studies in structures of laminar hydrocarbon flames.
+    PhD Thesis, University of California, San Diego
+
+Notes:
+    This mechanism was developed for simulating this exact counter-flow flame
+    configuration. It should not be considered general-purpose.
+
+\*---------------------------------------------------------------------------*/
+
+reactions
+{
+    R1
+    {
+        type        irreversibleArrheniusTwoSCH4Bfer;
+        reaction    "CH4^0.5 + 1.5O2^0.65 = CO + 2H2O";
+        A           1.7386e9;   
+        beta        0;
+        Ta          17866;
+    }
+    R2
+    {
+        type        reversibleArrheniusTwoSCH4Bfer;
+        reaction    "CO^1 + 0.5O2^0.5 = CO2";
+        A           6.3246e6;   
+        beta        0.7;        
+        Ta          6039;
+    }
+}
+
+// ************************************************************************* //

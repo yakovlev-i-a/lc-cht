@@ -1,0 +1,6 @@
+lcchtCoupling.C
+regionSolvers/regionSolvers.C
+setDeltaT.C
+foamMultiRunLCCHT.C
+
+EXE = $(FOAM_USER_APPBIN)/foamMultiRunLCCHT

@@ -1,0 +1,18 @@
+# ---- wmake build artifacts ----
+Make/linux*/
+Make/*/linux*/
+*.o
+*.dep
+lnInclude/
+.dsh-build.json
+
+# ---- built executable (rebuild with wmake) ----
+bin/
+
+# ---- solver run output (keep the shipped 0/ and 0.2/ initial conditions) ----
+processor*/
+postProcessing/
+VTK/
+dynamicCode/
+log.*
+*.log

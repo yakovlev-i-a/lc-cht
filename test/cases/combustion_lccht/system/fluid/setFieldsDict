@@ -1,0 +1,44 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+defaultValues
+{
+	T		300;
+	CH4		0.044519026;
+	N2		0.73349634;
+	O2		0.22198463;
+}
+
+zones
+{
+    cells
+    {
+        type        box;
+
+        box (-1 0.0558 -0.1) (1 1 0.1);
+
+        values
+        {
+            T 1500;
+	    CH4	1e-12;
+	    O2	1e-12;
+	    N2	1;
+        }
+    }
+}
+
+
+// ************************************************************************* //

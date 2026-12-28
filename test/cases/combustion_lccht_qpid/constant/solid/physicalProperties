@@ -1,0 +1,54 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heSolidThermo;
+    mixture         pureMixture;
+    transport       polynomialSolid;
+    thermo          ePolynomial;
+    equationOfState rhoConst;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+mixture //alumine
+{
+    specie
+    {
+        nMoles      1;
+        molWeight   101.96; // [kg/kmol]
+    }
+
+    transport
+    {
+        kappaCoeffs<8> (74.90376926988571 -0.1832097522640802 0.0002007210414415831 -1.1747091723900143e-07 3.970810167460265e-11 -7.771196263770926e-15 8.177360414108537e-19 -3.579885495878334e-23);    // [W/m/K]
+    }
+
+    thermodynamics
+    {
+        Hf      0;
+        Sf      0;
+        CvCoeffs<8> (202.136065408979 2.894653466064754 -0.003384022526460393 2.2297880411970495e-06 -8.700911296558616e-10 1.9768014810690844e-13 -2.403957858296957e-17 1.2056496714056329e-21);
+    }
+
+
+    equationOfState
+    {
+        rho     3987;   // [kg/m^3]
+    }
+}
+
+// ************************************************************************* //

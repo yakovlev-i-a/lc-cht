@@ -1,0 +1,121 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+libs            
+(
+    "libspecularRadiation.so"
+    "twoSCH4BferLib.so"
+);
+
+regionSolvers
+{
+    fluid           multicomponentFluid;
+    solid           solid;
+}
+
+// --- standard time controls ---
+
+startFrom       startTime;
+
+startTime       0.2;
+
+stopAt          endTime;
+
+endTime         200;
+ 
+deltaT          0.05;
+
+writeControl    adjustableRunTime;
+
+writeInterval   1;
+    
+purgeWrite      0;
+          
+writeFormat     ascii;
+
+writePrecision  8;
+    
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   8;
+
+runTimeModifiable on;
+
+adjustTimeStep  no;
+
+maxCo           0.6;
+
+regionTime
+{
+    fluid
+    {
+        mode            quasiSteady;
+        deltaT          1e-6;
+        maxIter         1000;
+        heatFluxTol     0.05;
+        heatFlux
+        {
+            region      fluid;
+            patch       fluid_to_solid;
+        }
+        averageWindow 50;
+        patch fluid_to_solid;
+        field T;
+        coupledRegion solid;
+        coupledPatch solid_to_fluid;
+    }
+
+    solid
+    {
+        mode            transient;
+        deltaT          0.004;
+        interval        0.25;
+        patch solid_to_fluid;
+        coupledPatch solid_to_fluid;
+        kappa 10;
+    }
+}
+
+
+// ************************************************************************* //
+
+maxDeltaT 3e-5;
+adaptive yes;
+TOL 0.0125;
+Kp 0.075;
+Ki 0.5;
+Kd 0.02;
+dtMin 0.25;
+dtMax 5;
+mMin 0.1;
+mMax 4;
+mapK 2;
+eventDetector yes;
+qJumpTol 1;
+qJumpTreg 0.1;
+qJumpDt 0.25;
+qJumpSmoothK 7;
+qJumpCentroidTol 0.2;
+qJumpLchar 0.00485;
+qJumpQdotTol 0.5;
+qJumpIterTol 1e9;
+qJumpHold 1;
+rNorm linf;
+rSmoothK 7;
+rTreg 1e-3;
+twoPass true;

@@ -1,0 +1,122 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+libs            
+(
+    "libspecularRadiation.so"
+    "twoSCH4BferLib.so"
+);
+
+regionSolvers
+{
+    fluid           multicomponentFluid;
+    solid           solid;
+}
+
+// --- standard time controls ---
+
+startFrom       startTime;
+
+startTime       0.2;
+
+stopAt          endTime;
+
+endTime         200;
+ 
+deltaT          0.05;
+
+writeControl    adjustableRunTime;
+
+writeInterval   1;
+    
+purgeWrite      0;
+          
+writeFormat     ascii;
+
+writePrecision  8;
+    
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   8;
+
+runTimeModifiable on;
+
+adjustTimeStep  no;
+
+maxCo           0.6;
+
+regionTime
+{
+    fluid
+    {
+        mode            quasiSteady;
+        deltaT          1e-6;
+        maxIter         1000;
+        heatFluxTol     0.05;
+        heatFlux
+        {
+            region      fluid;
+            patch       fluid_to_solid;
+        }
+        averageWindow 50;
+        patch fluid_to_solid;
+        field T;
+        coupledRegion solid;
+        coupledPatch solid_to_fluid;
+    }
+
+    solid
+    {
+        mode            transient;
+        deltaT          0.004;
+        interval        0.25;
+        patch solid_to_fluid;
+        coupledPatch solid_to_fluid;
+        kappa 10;
+    }
+}
+
+
+// ************************************************************************* //
+
+maxDeltaT 3e-5;
+adaptive yes;
+TOL 0.02;
+Kp 0.075;
+Ki 0.175;
+Kd 0.01;
+dtMin 1e-5;
+dtMax 1;
+mMin 0.2;
+mMax 2.0;
+mapK 2;
+eventDetector no;
+rNorm linf;
+rSmoothK 7;
+rTreg 1e-3;
+twoPass no;
+qPid yes;
+qKp 0.0;
+qKi 0.5;
+qKd 0.0;
+qPidDtMin 0.01;
+qTol 0.05;
+qNorm l2;
+qPidDeadband 0.3;
+qPidSlew 1.5;
+qPidQuant 0.05;
