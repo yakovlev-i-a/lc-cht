@@ -37,6 +37,24 @@ Accuracy levers that ship with the PID path: the optional **event detector**
 
 Figures and raw data are in [`test/`](test/README.md).
 
+## Test results
+
+**High-velocity blunt body** (Zhang 2014, Ma 6.47) — stagnation wall temperature
+$T_{st}(t)$ and the adaptive coupling step $\Delta t_c(t)$ for several `TOL`:
+
+![High-velocity: wall temperature and adaptive coupling step](test/high_velocity/fig16_adaptive_dtC.png)
+
+**Single 10 mm cylinder** (2-D, low-speed hot cross-flow) — area-average interface
+temperature and adaptive coupling step for `TOL = 0.05/0.5/1`, plus stagnation
+heat flux, against a monolithic `coupledTemperature` reference:
+
+![Cylinder: interface temperature and coupling step](test/cylinder/cyl10mm_lccht.png)
+
+**Combustion wave over the ball packing** (CH₄/air, fvDOM radiation) — flame-front
+coordinate and adaptive coupling step against the monolithic LTS reference:
+
+![Combustion: front coordinate and coupling step](test/combustion/front_dtc.png)
+
 ## Repository layout
 
 ```
