@@ -99,7 +99,8 @@ The combustion cases need two **external libraries** (not shipped here):
 
 - [`TwoSCH4BferOrg`](https://github.com/Foredvel/TwoSCH4BferOrg) — reduced CH₄/air
   combustion-chemistry library;
-- `specularRadiation` — a symmetric/specular mixed BC for the fvDOM radiation model.
+- [`specularRadiation`](https://github.com/yakovlev-i-a/specularRadiationOrg) — a
+  symmetric/specular mixed BC for the fvDOM radiation model.
 
 Build them separately and load them from the case with `libs (...)`.
 

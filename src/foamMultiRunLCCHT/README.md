@@ -112,8 +112,9 @@ table above.
 - Two **external libraries** are referenced but **not shipped** here:
   - [`TwoSCH4BferOrg`](https://github.com/Foredvel/TwoSCH4BferOrg) — the reduced
     CH₄/air combustion-chemistry library used by the combustion test cases;
-  - `specularRadiation` — a symmetric/specular mixed boundary condition for the
-    fvDOM radiation model (the author's own library).
+  - [`specularRadiation`](https://github.com/yakovlev-i-a/specularRadiationOrg) — a
+    symmetric/specular mixed boundary condition for the fvDOM radiation model
+    (the author's own library).
   Build them separately and load them from the case with `libs (...)`.
 
 ## Build

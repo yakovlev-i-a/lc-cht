@@ -11,7 +11,8 @@ by them.
   10 mm ZrO2 cylinder; run with `foamMultiRunLCCHT`.
 - `cases/combustion_lccht/` — CH₄/air combustion wave over the ball packing,
   two-pass split, `TOL = 0.0125`; run with `foamMultiRunLCCHT -parallel`
-  (needs the external `specularRadiation` and `twoSCH4BferLib` libraries).
+  (needs the external [`specularRadiation`](https://github.com/yakovlev-i-a/specularRadiationOrg)
+  and `twoSCH4BferLib` libraries).
 - `cases/combustion_lccht_qpid/` — the same combustion wave driven by the
   gas-side **qPID** controller (`qPid yes`, `qTol = 0.05`, `qNorm l2`,
   `qKp 0`/`qKi 0.5`/`qKd 0`, `qPidDeadband 0.3`, `qPidSlew 1.5`,
