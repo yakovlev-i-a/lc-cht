@@ -202,8 +202,8 @@ qPidDtMin 0.01;    // floor of the gas-PID step
 qPidDeadband 0.0;  // half-width: keep factor=1 while |r_q/qTol-1| <= deadband
 qPidSlew   1e9;    // max factor change per step (factor limited to [1/slew, slew])
 qPidQuant  0.0;    // quantize dtC to multiples of this value (0 = off)
-                  // dtC(base) is the step that produced the measured r_q
-                  // (one-step transport-delay compensation)
+                  // dtC(base) is the step just used in this coupling step,
+                  // i.e. the advance that produced r_q at its start
 
 // event detector (flashback / flux jump)
 eventDetector yes;

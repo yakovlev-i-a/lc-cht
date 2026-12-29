@@ -170,10 +170,9 @@ class lcchtCoupling
             //- Gas-side multiplicative PID prototype: r_q is driven to qTol
             //  like r_n is driven to TOL, but the controller is allowed to
             //  grow and shrink the step. It replaces the solid-side PID when
-            //  enabled. qPidDtMin is the floor of
-            //  the gas-PID step; the step that produced the current r_q is
-            //  kept in dtCUsedLast_ so the update is based on the previous
-            //  step rather than the step that has not yet affected r_q.
+            //  enabled. qPidDtMin is the floor of the gas-PID step;
+            //  dtCUsedLast_ holds the step just used in the current coupling
+            //  step, i.e. the step that produced r_q at its start.
             //- Norm of the gas-side flux-rate signal r_q: "linf" (smoothed
             //  local maximum, default) or "l2" (area-weighted relative change)
             word qNorm_;

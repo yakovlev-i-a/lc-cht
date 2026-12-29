@@ -1334,9 +1334,10 @@ void Foam::lcchtCoupling::updateCouplingStepGas(const scalar rQ)
         factor = min(max(factor, 1.0/qPidSlew_), qPidSlew_);
     }
 
-    // r_q is measured at the start of this step and was produced by the solid
-    // advance of the previous step, whose size is dtCUsedLast_. Using it as the
-    // base removes the one-step transport delay of the gas-side signal.
+    // r_q is evaluated at the start of this step and describes the change
+    // caused by the step just used; dtCUsedLast_ is that step. The update is
+    // therefore applied to the same dtC that produced r_q, so the controller
+    // does not split the sequence into two interleaved chains.
     const scalar dtCBase = (dtCUsedLast_ > 0) ? dtCUsedLast_ : dtC_;
     dtC_ = min(max(dtCBase*factor, qPidDtMin_), dtMax_);
     if (qPidQuant_ > 0)
@@ -1621,6 +1622,10 @@ void Foam::lcchtCoupling::step(Time& runTime)
     const scalar dtCUsed = dtC_;
     const scalar tStart = runTime.value();
 
+    // The gas-side PID update at the end of this step uses the step that was
+    // actually applied here as its base (see updateCouplingStepGas).
+    dtCUsedLast_ = dtCUsed;
+
     Info<< nl
         << "=== OUTER COUPLING STEP " << couplStep_ << nl << endl;
 
@@ -1888,10 +1893,6 @@ void Foam::lcchtCoupling::step(Time& runTime)
         tStart, dtCUsed, rN, TwallStart, qStag, Tstag, rL2, rLinf,
         rQEvent, dCentroidEvent, rQdotEvent, nIterEvent, eventReason
     );
-
-    // Remember the step that was just used; the next call's r_q was produced
-    // by this advance (used as the base of the gas-PID update next step).
-    dtCUsedLast_ = dtCUsed;
 
     Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
         << "  ClockTime = " << runTime.elapsedClockTime() << " s"
