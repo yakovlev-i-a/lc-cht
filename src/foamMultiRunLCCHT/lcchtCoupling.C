@@ -1334,10 +1334,11 @@ void Foam::lcchtCoupling::updateCouplingStepGas(const scalar rQ)
         factor = min(max(factor, 1.0/qPidSlew_), qPidSlew_);
     }
 
-    // r_q is evaluated at the start of this step and describes the change
-    // caused by the step just used; dtCUsedLast_ is that step. The update is
-    // therefore applied to the same dtC that produced r_q, so the controller
-    // does not split the sequence into two interleaved chains.
+    // r_q is evaluated at the start of this step (after the gas solve) and
+    // describes the change caused by the previous solid step, whose length is
+    // dtCUsedLast_. This update runs before the solid is advanced, so the new
+    // step h_n = h_{n-1} F(r_q^n) is applied in this very step: the controller
+    // reacts to the flux change without a one-step lag.
     const scalar dtCBase = (dtCUsedLast_ > 0) ? dtCUsedLast_ : dtC_;
     dtC_ = min(max(dtCBase*factor, qPidDtMin_), dtMax_);
     if (qPidQuant_ > 0)
@@ -1619,12 +1620,7 @@ void Foam::lcchtCoupling::step(Time& runTime)
         dtC_ = tRemain;
     }
 
-    const scalar dtCUsed = dtC_;
     const scalar tStart = runTime.value();
-
-    // The gas-side PID update at the end of this step uses the step that was
-    // actually applied here as its base (see updateCouplingStepGas).
-    dtCUsedLast_ = dtCUsed;
 
     Info<< nl
         << "=== OUTER COUPLING STEP " << couplStep_ << nl << endl;
@@ -1771,25 +1767,71 @@ void Foam::lcchtCoupling::step(Time& runTime)
     // MPI_ERR_TRUNCATE reported for a radially split mesh.
     const scalar TwallStart = gMax(Tstart);
 
+    // --- Gas solve at the start of the step (first pass) ---
+    // The first pass is the only one used by the gas-side controller and the
+    // event detector.  For two-pass, the second pass follows the first solid
+    // half-step.
+    List<scalarField> q1(gasRegions_.size());
+    List<scalarField> q2(gasRegions_.size());
+    qStag = gasPass(true, q1);
+
+    // --- Gas-side controller (qPid) and event detector act BEFORE the solid
+    //     is advanced.  r_q just computed reflects the previous solid step
+    //     (dtCUsedLast_), so the new step h_n = h_{n-1} F(r_q^n) is applied in
+    //     this very step (no one-step reaction lag). ---
+    if (qPid_)
+    {
+        updateCouplingStepGas(rQEvent);
+    }
+
+    if (eventDetector_)
+    {
+        if (eventTriggered)
+        {
+            eventHoldLeft_ = max(qJumpHold_, label(0));
+        }
+
+        if (eventTriggered || eventHoldLeft_ > 0)
+        {
+            const scalar dtCPID = dtC_;
+            dtC_ = min(dtC_, max(dtMin_, qJumpDt_));
+            Info<< "  [EVENT] reason = "
+                << (eventTriggered ? eventReason : word("hold"))
+                << "  r_q = " << rQEvent
+                << "  dCentroid/L = " << dCentroidEvent
+                << "  r_Qdot = " << rQdotEvent
+                << "  nIter = " << nIterEvent
+                << "  holdLeft = " << eventHoldLeft_
+                << " : dtC " << dtCPID << " -> " << dtC_ << endl;
+        }
+
+        if (eventHoldLeft_ > 0)
+        {
+            --eventHoldLeft_;
+        }
+    }
+
+    // Re-clamp the newly chosen step and do not overrun the end time.
+    dtC_ = min(max(dtC_, dtMin_), dtMax_);
+    const scalar tRemainNow = runTime.endTime().value() - runTime.value();
+    if (tRemainNow > 0 && dtC_ > tRemainNow)
+    {
+        dtC_ = tRemainNow;
+    }
+
+    const scalar dtCUsed = dtC_;
+
     // --- Transient (solid) regions: advance the physical time ---
-
-
     if (twoPassActive)
     {
-        List<scalarField> q1(gasRegions_.size());
-        List<scalarField> q2(gasRegions_.size());
-
         // Split scheme (order 1): q1 over [0, dt/2], q2 over [dt/2, dt].
-        qStag = gasPass(true, q1);
-        advanceSolid(runTime, 0.5*dtC_);
+        advanceSolid(runTime, 0.5*dtCUsed);
         qStag = gasPass(false, q2);
-        advanceSolid(runTime, 0.5*dtC_);
+        advanceSolid(runTime, 0.5*dtCUsed);
     }
     else
     {
-        List<scalarField> qSingle(gasRegions_.size());
-        qStag = gasPass(true, qSingle);
-        advanceSolid(runTime, dtC_);
+        advanceSolid(runTime, dtCUsed);
     }
 
     // ---- Interface change r_n (Eq. 13) and the PID update (Eq. 12) ----
@@ -1846,47 +1888,21 @@ void Foam::lcchtCoupling::step(Time& runTime)
                 << "  used = " << rNorm_
                 << "  rSmoothK = " << rSmoothK_ << endl;
 
-            if (qPid_)
+            if (!qPid_)
             {
-                // Gas-side PID replaces the solid-side PID
-                updateCouplingStepGas(rQEvent);
-            }
-            else
-            {
+                // Solid-side PID: r_n is measured after the solid advance
+                // (Tstart -> Tn), so the step just used is its base.
                 updateCouplingStep(rN);
-            }
-
-            if (eventDetector_)
-            {
-                if (eventTriggered)
-                {
-                    eventHoldLeft_ = max(qJumpHold_, label(0));
-                }
-
-                if (eventTriggered || eventHoldLeft_ > 0)
-                {
-                    const scalar dtCPID = dtC_;
-                    dtC_ = min(dtC_, max(dtMin_, qJumpDt_));
-                    Info<< "  [EVENT] reason = "
-                        << (eventTriggered ? eventReason : word("hold"))
-                        << "  r_q = " << rQEvent
-                        << "  dCentroid/L = " << dCentroidEvent
-                        << "  r_Qdot = " << rQdotEvent
-                        << "  nIter = " << nIterEvent
-                        << "  holdLeft = " << eventHoldLeft_
-                        << " : dtC " << dtCPID << " -> " << dtC_ << endl;
-                }
-
-                if (eventHoldLeft_ > 0)
-                {
-                    --eventHoldLeft_;
-                }
             }
 
             rNm2_ = rNm1_;
             rNm1_ = rN;
         }
     }
+
+    // The step actually applied here produced r_q at the start of the next
+    // step: it is the base for the next qPid update.
+    dtCUsedLast_ = dtCUsed;
 
     writeHistory
     (
